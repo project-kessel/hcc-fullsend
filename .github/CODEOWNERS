@@ -1,4 +1,4 @@
 # The last matching pattern wins: the admins own everything, except the manifests with their own owner.
-* @RedHatInsights/integrations-admins
+* @project-kessel/admins
 
-/manifests/hcc-integrations.yaml @RedHatInsights/integrations-committers
+/manifests/kessel.yaml @project-kessel/resources-relations-team

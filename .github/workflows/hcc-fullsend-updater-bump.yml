@@ -42,7 +42,7 @@ on:
 env:
   UPDATER_TRAILER: Hcc-Fullsend-Updater-Tag
   DRYRUN_MARKER: "hcc-fullsend-updater:dryrun:head="
-  BUMP_APP_BOT: "hcc-fullsend-updater-bump[bot]"
+  BUMP_APP_BOT: "kessel-fullsend-updater-bump[bot]"
 
 permissions: {}
 
