@@ -2,11 +2,10 @@
 
 **One place to configure [fullsend](https://fullsend.sh) on the HCC repositories, and to keep it up to date.**
 
-[![fullsend release pinned by the hcc-integrations manifest](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FRedHatInsights%2Fhcc-fullsend%2Fmain%2Fmanifests%2Fhcc-integrations.yaml&query=%24.github.fullsend_ref&label=fullsend%20in%20hcc-integrations&color=0969da)](manifests/hcc-integrations.yaml)
-[![fullsend release pinned by the hcc-fullsend manifest](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FRedHatInsights%2Fhcc-fullsend%2Fmain%2Fmanifests%2Fhcc-fullsend.yaml&query=%24.github.fullsend_ref&label=fullsend%20in%20hcc-fullsend&color=0969da)](manifests/hcc-fullsend.yaml)
-[![Status of the Bump workflow](https://img.shields.io/github/actions/workflow/status/RedHatInsights/hcc-fullsend/hcc-fullsend-updater-bump.yml?branch=main&label=bump)](https://github.com/RedHatInsights/hcc-fullsend/actions/workflows/hcc-fullsend-updater-bump.yml)
-[![Status of the Install workflow](https://img.shields.io/github/actions/workflow/status/RedHatInsights/hcc-fullsend/hcc-fullsend-updater-install.yml?branch=main&label=install)](https://github.com/RedHatInsights/hcc-fullsend/actions/workflows/hcc-fullsend-updater-install.yml)
-[![License: Apache-2.0](https://img.shields.io/github/license/RedHatInsights/hcc-fullsend)](LICENSE)
+[![fullsend release pinned by the kessel manifest](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fproject-kessel%2Fhcc-fullsend%2Fmain%2Fmanifests%2Fkessel.yaml&query=%24.github.fullsend_ref&label=fullsend%20in%20kessel&color=0969da)](manifests/kessel.yaml)
+[![Status of the Bump workflow](https://img.shields.io/github/actions/workflow/status/project-kessel/hcc-fullsend/hcc-fullsend-updater-bump.yml?branch=main&label=bump)](https://github.com/project-kessel/hcc-fullsend/actions/workflows/hcc-fullsend-updater-bump.yml)
+[![Status of the Install workflow](https://img.shields.io/github/actions/workflow/status/project-kessel/hcc-fullsend/hcc-fullsend-updater-install.yml?branch=main&label=install)](https://github.com/project-kessel/hcc-fullsend/actions/workflows/hcc-fullsend-updater-install.yml)
+[![License: Apache-2.0](https://img.shields.io/github/license/project-kessel/hcc-fullsend)](LICENSE)
 
 ![How it works, in five steps: Bump, Analyze, Merge, Install, Adopt. The section "How it works" describes each step.](docs/how-it-works.svg)
 
@@ -59,8 +58,7 @@ A manifest is a YAML file in [`manifests/`](manifests). It lists repositories an
 
 | Manifest | Lists | Reviewed by |
 |---|---|---|
-| [`hcc-integrations.yaml`](manifests/hcc-integrations.yaml) | The repositories of the HCC Integrations team | `@RedHatInsights/integrations-committers` |
-| [`hcc-fullsend.yaml`](manifests/hcc-fullsend.yaml) | This repository. It runs the agent of step 2. It also runs fullsend's review agent when a pull request gets the `ready-for-review` label, or when a person comments `/fs-review`. | `@RedHatInsights/integrations-admins` |
+| [`kessel.yaml`](manifests/kessel.yaml) | The repositories of the Kessel team | `@project-kessel/resources-relations-team` |
 
 ```yaml
 version: 1
