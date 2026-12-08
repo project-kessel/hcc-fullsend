@@ -19,164 +19,194 @@
 # GitHub-side agents (review, fix) work from the start. To enable Jira triage
 # later: fill the authorization accounts, set poll.enabled per repository, and
 # do that repository's first install with the CLI and a Jira token.
+#
+# Normalized by fullsend 0.58.0 on 2026-12-08 (first install of the entries).
 version: 1
 defaults:
-  inference:
-    auth: vertex-wif
-  config:
-    version: "1"
-    runtime: pi
-    roles:
-      - triage
-      - coder
-      - review
-      - fix
-    agents:
-      - name: triage
-        model: google-vertex/gemini-3.8-flash
-        # Only the repo-label trigger lives in harness/triage.yaml: the Jira
-        # poller reads only the harness trigger, and an entry-level trigger
-        # would opt GitHub routing into CEL and suppress triage there.
-        source: harness/triage.yaml
-        # Jira-sourced runs don't auto-escalate to code: a Jira issue needs
-        # an explicit "ready-to-code" label or `/fs-code` comment first.
-        harness:
-          overlays:
-            - when: 'has(event.source) && event.source.system == "jira"'
-              env:
-                runner:
-                  TRIAGE_AUTO_CODE: "off"
-                  TRIAGE_AUTO_CODE_CATEGORIES: ""
-                sandbox:
-                  TRIAGE_AUTO_CODE: "off"
-                  TRIAGE_AUTO_CODE_CATEGORIES: ""
-      - name: code
-        model: google-vertex/gemini-3.8-flash
-        source: harness/code.yaml
-        harness:
-          env:
-            runner:
-              GITHUB_SIGNED_COMMITS: "true"
-      - name: review
-        model: google-vertex/gemini-3.8-flash
-        # Runs review only when the ready-for-review label is added, or on
-        # /fs-review from a human.
-        trigger: |-
-          (event.entity.kind == "change_proposal"
-            && event.transition.kind == "label_changed"
-            && event.transition.label.name == "ready-for-review"
-            && event.transition.label.action == "added")
-          || (event.transition.kind == "comment_added"
-            && has(event.transition.comment.command)
-            && event.transition.comment.command == "/fs-review"
-            && event.actor.kind == "human"
-            && (event.entity.kind == "change_proposal"
-                || has(event.entity.linked_change_proposal)))
-      - name: fix
-        model: google-vertex/gemini-3.8-flash
-        harness:
-          env:
-            runner:
-              GITHUB_SIGNED_COMMITS: "true"
     inference:
-      # Vertex inference project for the uie-github-fullsend-inference pool
-      # (confirmed via the fullsend-inference-access enrollment guide).
-      project: firefly-868139
-      region: global
-    authorization:
-      # Intentionally empty for now: Jira-sourced triggers are fail-closed
-      # until the team's account allowlists are filled. GitHub-side agents
-      # (review, fix, code on /fs-code) are unaffected.
-      - provider: jira
-        write:
-          accounts: []
-        triage:
-          accounts: []
-        labels: allowlist
+        auth: vertex-wif
+    config:
+        version: "1"
+        runtime: pi
+        roles:
+            - triage
+            - coder
+            - review
+            - fix
+        agents:
+            - name: triage
+              source: harness/triage.yaml
+              model: google-vertex/gemini-3.8-flash
+              harness:
+                overlays:
+                    - when: 'has(event.source) && event.source.system == "jira"'
+                      env:
+                        runner:
+                            TRIAGE_AUTO_CODE: "off"
+                            TRIAGE_AUTO_CODE_CATEGORIES: ""
+                        sandbox:
+                            TRIAGE_AUTO_CODE: "off"
+                            TRIAGE_AUTO_CODE_CATEGORIES: ""
+            - name: code
+              source: harness/code.yaml
+              model: google-vertex/gemini-3.8-flash
+              harness:
+                env:
+                    runner:
+                        GITHUB_SIGNED_COMMITS: "true"
+            - name: review
+              model: google-vertex/gemini-3.8-flash
+              trigger: |-
+                (event.entity.kind == "change_proposal"
+                  && event.transition.kind == "label_changed"
+                  && event.transition.label.name == "ready-for-review"
+                  && event.transition.label.action == "added")
+                || (event.transition.kind == "comment_added"
+                  && has(event.transition.comment.command)
+                  && event.transition.comment.command == "/fs-review"
+                  && event.actor.kind == "human"
+                  && (event.entity.kind == "change_proposal"
+                      || has(event.entity.linked_change_proposal)))
+            - name: fix
+              model: google-vertex/gemini-3.8-flash
+              harness:
+                env:
+                    runner:
+                        GITHUB_SIGNED_COMMITS: "true"
+        authorization:
+            - provider: jira
+              write: {}
+              triage: {}
+              labels: allowlist
+        inference:
+            project: firefly-868139
+            region: global
 github:
-  fullsend_ref: v0.58.0
-  repos:
-    - name: project-kessel/parsec
-      config:
-        tracker:
-          jira:
-            base_url: https://redhat.atlassian.net
-            project: RHCLOUD
-            poll:
-              enabled: false
-              query: 'labels = "repo:project-kessel/parsec" AND statusCategory != Done ORDER BY updated DESC'
-        inference:
-          # WIF provider per the merged fullsend-inference-access MR !23 (gh-repo-1071699449)
-          wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1071699449
-    - name: project-kessel/kessel-sdk-go
-      config:
-        tracker:
-          jira:
-            base_url: https://redhat.atlassian.net
-            project: RHCLOUD
-            poll:
-              enabled: false
-              query: 'labels = "repo:project-kessel/kessel-sdk-go" AND statusCategory != Done ORDER BY updated DESC'
-        inference:
-          # WIF provider per the merged fullsend-inference-access MR !23 (gh-repo-1003640311)
-          wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1003640311
-    - name: project-kessel/kessel-sdk-java
-      config:
-        tracker:
-          jira:
-            base_url: https://redhat.atlassian.net
-            project: RHCLOUD
-            poll:
-              enabled: false
-              query: 'labels = "repo:project-kessel/kessel-sdk-java" AND statusCategory != Done ORDER BY updated DESC'
-        inference:
-          # WIF provider per the merged fullsend-inference-access MR !23 (gh-repo-1052939153)
-          wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1052939153
-    - name: project-kessel/kessel-sdk-py
-      config:
-        tracker:
-          jira:
-            base_url: https://redhat.atlassian.net
-            project: RHCLOUD
-            poll:
-              enabled: false
-              query: 'labels = "repo:project-kessel/kessel-sdk-py" AND statusCategory != Done ORDER BY updated DESC'
-        inference:
-          # WIF provider per the merged fullsend-inference-access MR !23 (gh-repo-987848717)
-          wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-987848717
-    - name: project-kessel/kessel-sdk-node
-      config:
-        tracker:
-          jira:
-            base_url: https://redhat.atlassian.net
-            project: RHCLOUD
-            poll:
-              enabled: false
-              query: 'labels = "repo:project-kessel/kessel-sdk-node" AND statusCategory != Done ORDER BY updated DESC'
-        inference:
-          # WIF provider per the merged fullsend-inference-access MR !23 (gh-repo-1000353069)
-          wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1000353069
-    - name: project-kessel/kessel-sdk-ruby
-      config:
-        tracker:
-          jira:
-            base_url: https://redhat.atlassian.net
-            project: RHCLOUD
-            poll:
-              enabled: false
-              query: 'labels = "repo:project-kessel/kessel-sdk-ruby" AND statusCategory != Done ORDER BY updated DESC'
-        inference:
-          # WIF provider per the merged fullsend-inference-access MR !23 (gh-repo-1020208258)
-          wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1020208258
-    - name: project-kessel/kessel-sdk-browser
-      config:
-        tracker:
-          jira:
-            base_url: https://redhat.atlassian.net
-            project: RHCLOUD
-            poll:
-              enabled: false
-              query: 'labels = "repo:project-kessel/kessel-sdk-browser" AND statusCategory != Done ORDER BY updated DESC'
-        inference:
-          # WIF provider per the merged fullsend-inference-access MR !23 (gh-repo-1110004807)
-          wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1110004807
+    fullsend_ref: v0.58.0
+    repos:
+        - name: project-kessel/parsec
+          config:
+            tracker:
+                jira:
+                    base_url: https://redhat.atlassian.net
+                    project: RHCLOUD
+                    allowed_targets: {}
+                    poll:
+                        enabled: false
+                        query: labels = "repo:project-kessel/parsec" AND statusCategory != Done ORDER BY updated DESC
+            inference:
+                wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1071699449
+            trace_context:
+                installation_id: 23b155e02df47b4e71fb67bcbe91d04c
+                signing_key:
+                    secret: FULLSEND_TRACE_SIGNING_KEY
+                verification_keys:
+                    active: wJ+nICfft+COywL6dBeeyaTeFuuHT/cIznu3RxBRE8M=
+        - name: project-kessel/kessel-sdk-go
+          config:
+            tracker:
+                jira:
+                    base_url: https://redhat.atlassian.net
+                    project: RHCLOUD
+                    allowed_targets: {}
+                    poll:
+                        enabled: false
+                        query: labels = "repo:project-kessel/kessel-sdk-go" AND statusCategory != Done ORDER BY updated DESC
+            inference:
+                wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1003640311
+            trace_context:
+                installation_id: 8fb51790fcb42b96182e651d1c202b76
+                signing_key:
+                    secret: FULLSEND_TRACE_SIGNING_KEY
+                verification_keys:
+                    active: iJFwy3pasWyTnhImWY4rZI+LNlJT6ymEZNIW0GAv1nA=
+        - name: project-kessel/kessel-sdk-java
+          config:
+            tracker:
+                jira:
+                    base_url: https://redhat.atlassian.net
+                    project: RHCLOUD
+                    allowed_targets: {}
+                    poll:
+                        enabled: false
+                        query: labels = "repo:project-kessel/kessel-sdk-java" AND statusCategory != Done ORDER BY updated DESC
+            inference:
+                wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1052939153
+            trace_context:
+                installation_id: 929ffc5216dbdeef2cf0e383e3cf8436
+                signing_key:
+                    secret: FULLSEND_TRACE_SIGNING_KEY
+                verification_keys:
+                    active: PJrIpLiyCKw4ee0q6GQ0bnva00r7/Uic0rAPQ+6pXjg=
+        - name: project-kessel/kessel-sdk-py
+          config:
+            tracker:
+                jira:
+                    base_url: https://redhat.atlassian.net
+                    project: RHCLOUD
+                    allowed_targets: {}
+                    poll:
+                        enabled: false
+                        query: labels = "repo:project-kessel/kessel-sdk-py" AND statusCategory != Done ORDER BY updated DESC
+            inference:
+                wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-987848717
+            trace_context:
+                installation_id: fe34b305856b5746eb9e0e8e41bfd552
+                signing_key:
+                    secret: FULLSEND_TRACE_SIGNING_KEY
+                verification_keys:
+                    active: Vw/XkolGLZRl5KMXdAHTA0ww0jsbtwPpzRpKb+e7ti8=
+        - name: project-kessel/kessel-sdk-node
+          config:
+            tracker:
+                jira:
+                    base_url: https://redhat.atlassian.net
+                    project: RHCLOUD
+                    allowed_targets: {}
+                    poll:
+                        enabled: false
+                        query: labels = "repo:project-kessel/kessel-sdk-node" AND statusCategory != Done ORDER BY updated DESC
+            inference:
+                wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1000353069
+            trace_context:
+                installation_id: 1b72ec605b078e118798029d97b8817c
+                signing_key:
+                    secret: FULLSEND_TRACE_SIGNING_KEY
+                verification_keys:
+                    active: 5s1Sj0v66SjcaGxPcL6uqaC2fXEsMd4qeQZb0GwmXDM=
+        - name: project-kessel/kessel-sdk-ruby
+          config:
+            tracker:
+                jira:
+                    base_url: https://redhat.atlassian.net
+                    project: RHCLOUD
+                    allowed_targets: {}
+                    poll:
+                        enabled: false
+                        query: labels = "repo:project-kessel/kessel-sdk-ruby" AND statusCategory != Done ORDER BY updated DESC
+            inference:
+                wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1020208258
+            trace_context:
+                installation_id: e333fb487b7768f79c3d75da6e91aa68
+                signing_key:
+                    secret: FULLSEND_TRACE_SIGNING_KEY
+                verification_keys:
+                    active: ZK3r+oMAOPP56x6sbQ8Gv+HkJTKcSRS2B5fjR4a/jfA=
+        - name: project-kessel/kessel-sdk-browser
+          config:
+            tracker:
+                jira:
+                    base_url: https://redhat.atlassian.net
+                    project: RHCLOUD
+                    allowed_targets: {}
+                    poll:
+                        enabled: false
+                        query: labels = "repo:project-kessel/kessel-sdk-browser" AND statusCategory != Done ORDER BY updated DESC
+            inference:
+                wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-1110004807
+            trace_context:
+                installation_id: 2cef497e1b7c889919461ede30e700f5
+                signing_key:
+                    secret: FULLSEND_TRACE_SIGNING_KEY
+                verification_keys:
+                    active: kmU2mPuIZYQ7oo/les2tHifKnvtJtvH44EYPC6ybdIo=
