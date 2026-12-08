@@ -28,7 +28,7 @@ New here? Read [How it works](#how-it-works), then [Manifests](#manifests). Here
 | Understand a pull request that a bot opened here | [Review a bump pull request](docs/tasks.md#review-a-bump-pull-request) |
 | Understand a fullsend pull request that appeared in my repository | [How it works](#how-it-works), step 5 |
 | Change how fullsend behaves on a repository | [Change a setting](docs/tasks.md#change-a-setting) |
-| Put a new repository under fullsend | [Add a repository](docs/tasks.md#add-a-repository) |
+| Put a new repository under fullsend | [Add a repository](docs/tasks.md#add-a-repository) · [Onboarding a repository](docs/onboarding-a-repo.md) |
 | Bring in another team | [Add a manifest](docs/tasks.md#add-a-manifest) |
 | Apply a manifest now, or preview what it would change | [Run the Install workflow by hand](docs/tasks.md#run-the-install-workflow-by-hand) |
 | Check for a release now, skip one, or pause the daily check | [Run, skip or pause a bump](docs/tasks.md#run-skip-or-pause-a-bump) |
