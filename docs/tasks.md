@@ -45,6 +45,8 @@ Good to know:
 
 ## Add a repository
 
+For the Kessel repositories — inference access, the trace context, and what to do when branch protection blocks the install App — follow the step-by-step [onboarding guide](onboarding-a-repo.md); it covers the same flow with this fork's specifics.
+
 1. **Get the Apps installed** on the repository: the `hcc-fullsend-updater-install` and `hcc-fullsend-updater-dryrun` GitHub Apps. Without them, the workflows cannot reach it.
 2. **Add an entry** to the manifest of your team. Copy an existing entry, then set its `name`, its `tracker` and its own `inference.wif_provider` (see fullsend's [inference guide](https://fullsend.sh/docs/guides/getting-started/getting-inference)). Delete the `trace_context` block if the copy has one: it belongs to one repository, and install refuses two entries that share one.
 3. **Merge.** The Install workflow runs on the new repository only.
