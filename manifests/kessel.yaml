@@ -210,3 +210,27 @@ github:
                     secret: FULLSEND_TRACE_SIGNING_KEY
                 verification_keys:
                     active: kmU2mPuIZYQ7oo/les2tHifKnvtJtvH44EYPC6ybdIo=
+        - name: project-kessel/rbac-config
+          config:
+            tracker:
+                jira:
+                    base_url: https://redhat.atlassian.net
+                    project: RHCLOUD
+                    allowed_targets: {}
+                    poll:
+                        enabled: false
+                        query: labels = "repo:project-kessel/rbac-config" AND statusCategory != Done ORDER BY updated DESC
+            inference:
+                wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-217536772
+        - name: project-kessel/rbac-config-actions
+          config:
+            tracker:
+                jira:
+                    base_url: https://redhat.atlassian.net
+                    project: RHCLOUD
+                    allowed_targets: {}
+                    poll:
+                        enabled: false
+                        query: labels = "repo:project-kessel/rbac-config-actions" AND statusCategory != Done ORDER BY updated DESC
+            inference:
+                wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-341210154
