@@ -82,7 +82,7 @@ defaults:
             project: firefly-868139
             region: global
 github:
-    fullsend_ref: v0.58.0
+    fullsend_ref: v0.59.0
     repos:
         - name: project-kessel/parsec
           config:
