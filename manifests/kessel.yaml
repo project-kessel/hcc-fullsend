@@ -222,6 +222,12 @@ github:
                         query: labels = "repo:project-kessel/rbac-config" AND statusCategory != Done ORDER BY updated DESC
             inference:
                 wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-217536772
+            trace_context:
+                installation_id: 8a72ae8c9a0d9cf7db89a9c6d478456e
+                signing_key:
+                    secret: FULLSEND_TRACE_SIGNING_KEY
+                verification_keys:
+                    active: WYdEECHEkzESUCdnvo6w6KntbaA3jPAE34xSEijcYbQ=
         - name: project-kessel/rbac-config-actions
           config:
             tracker:
@@ -234,3 +240,9 @@ github:
                         query: labels = "repo:project-kessel/rbac-config-actions" AND statusCategory != Done ORDER BY updated DESC
             inference:
                 wif_provider: projects/275116376890/locations/global/workloadIdentityPools/uie-github-fullsend-inference/providers/gh-repo-341210154
+            trace_context:
+                installation_id: 28970d921ffebfce6e1e3a3c5197cda7
+                signing_key:
+                    secret: FULLSEND_TRACE_SIGNING_KEY
+                verification_keys:
+                    active: 9ZbtD3P5NvlJzBmAgPhelLeVJ0MlEvP9MxSN+1O1lhg=
