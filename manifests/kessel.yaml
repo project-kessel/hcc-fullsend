@@ -35,7 +35,6 @@ defaults:
             - fix
         agents:
             - name: triage
-              source: harness/triage.yaml
               model: google-vertex/gemini-3.8-flash
               harness:
                 overlays:
@@ -48,7 +47,6 @@ defaults:
                             TRIAGE_AUTO_CODE: "off"
                             TRIAGE_AUTO_CODE_CATEGORIES: ""
             - name: code
-              source: harness/code.yaml
               model: google-vertex/gemini-3.8-flash
               harness:
                 env:
